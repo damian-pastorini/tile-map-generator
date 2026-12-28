@@ -307,6 +307,39 @@ class TestMapBorderConfiguration extends BaseExpectedMapTest
         });
     }
 
+    isMapEdgeCell(cellIndex, mapWidth, mapHeight)
+    {
+        let column = cellIndex % mapWidth;
+        return 0 === column
+            || mapWidth - 1 === column
+            || mapWidth > cellIndex
+            || mapWidth * (mapHeight - 1) <= cellIndex;
+    }
+
+    async testTheBorderIsNotPlacedOverThePathTiles()
+    {
+        await this.test('the blocked map border places no tile over the path tiles that reach the map edge', async () => {
+            let result = await this.generateSeededResult(this.buildBorderConfig('map-border-over-path', {}), 909);
+            let map = result.map;
+            let borderLayer = map.layers.find(layer => 'collisions-map-border' === layer.name);
+            let pathLayer = map.layers.find(layer => 'path' === layer.name);
+            this.assert(borderLayer && pathLayer, 'The generated map must contain the border and path layers');
+            let pathEdgeCells = pathLayer.data.map((pathTile, cellIndex) => {
+                return pathTile && this.isMapEdgeCell(cellIndex, map.width, map.height) ? cellIndex : -1;
+            }).filter(cellIndex => -1 !== cellIndex);
+            this.assert(0 < pathEdgeCells.length, 'The main path must reach the map edge');
+            this.assertEqual(
+                pathEdgeCells.filter(cellIndex => 0 !== borderLayer.data[cellIndex]).join(','),
+                '',
+                'No border tile must be placed over the path cells '+pathEdgeCells.join(',')
+            );
+            let openEdgeCells = borderLayer.data.filter((borderTile, cellIndex) => {
+                return 0 === borderTile && this.isMapEdgeCell(cellIndex, map.width, map.height);
+            });
+            this.assertEqual(openEdgeCells.length, pathEdgeCells.length, 'The border must stay on every other edge cell');
+        });
+    }
+
 }
 
 module.exports.TestMapBorderConfiguration = TestMapBorderConfiguration;
