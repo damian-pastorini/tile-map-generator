@@ -1,7 +1,7 @@
 {
     "name": "@reldens/tile-map-generator",
     "scope": "@reldens",
-    "version": "0.69.0",
+    "version": "0.70.0",
     "description": "Reldens - Tile Map Generator",
     "author": "Damian A. Pastorini",
     "license": "MIT",
@@ -33,8 +33,8 @@
         "reldens-generate-map": "node bin/reldens-generate-map.js"
     },
     "dependencies": {
-        "@reldens/tile-map-optimizer": "^0.63.0",
-        "@reldens/utils": "^0.67.0",
+        "@reldens/tile-map-optimizer": "^0.64.0",
+        "@reldens/utils": "^0.68.0",
         "@reldens/server-utils": "^0.71.0",
         "pathfinding": "0.4.18"
     }
